@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAOS // ORACLE_NODE</title>
+    <style>
+        /* ==========================================================================
+           VARIABLES Y ESTILO GENERAL (PALETA NEGRO Y ROJO RADICAL)
+           ========================================================================== */
+        :root {
+            --bg-pure: #000000;
+            --bg-card: #0a0101;
+            --border-red: #3a0808;
+            --neon-red: #ff1e27;
+            --dark-red: #800c0c;
+            --text-gray: #a6a6a6;
+            --text-white: #f5f5f5;
+            --glow: 0 0 10px rgba(255, 30, 39, 0.4);
+            --font-mono: 'Share Tech Mono', monospace, 'Courier New', Courier;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body {
+            background-color: var(--bg-pure);
+            color: var(--text-gray);
+            font-family: var(--font-mono);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Líneas de escaneo retro CRT */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 9999;
+            background-size: 100% 3px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* Contenedor Principal con transiciones */
+        .app-wrapper {
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 30px 15px;
+            box-sizing: border-box;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==========================================================================
+           PANTALLA 1: PORTAL DE HERRAMIENTAS DE SUPERVIVENCIA
+           ========================================================================== */
+        .screen-portal {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .header-portal {
+            border: 2px solid var(--border-red);
+            background: var(--bg-card);
+            padding: 25px;
+            position: relative;
+            box-shadow: var(--glow);
+        }
+
+        .header-portal::before {
+            content: "ALERTA: RED DE CONTINGENCIA URBANA";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bg-pure);
+            color: var(--neon-red);
+            padding: 0 10px;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .header-title {
+            color: var(--neon-red);
+            font-size: 2.2rem;
+            margin: 0 0 10px 0;
+            text-shadow: var(--glow);
+            letter-spacing: 3px;
+        }
+
+        .header-desc {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--text-white);
+            margin: 0 0 20px 0;
+        }
+
+        /* Banner de la Cuenta Atrás */
+        .countdown-banner {
+            border-top: 1px dashed var(--border-red);
+            padding-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .countdown-label {
+            color: var(--neon-red);
+            font-weight: bold;
+            font-size: 0.95rem;
+            letter-spacing: 1.5px;
+        }
+
+        .countdown-timer {
+            color: var(--text-white);
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-shadow: 0 0 5px var(--neon-red);
+            letter-spacing: 2px;
+        }
+
+        /* Grid de Módulos Interactivos */
+        .grid-tools {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-red);
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .tool-card:hover {
+            border-color: var(--neon-red);
+            box-shadow: var(--glow);
+            transform: translateY(-2px);
+        }
+
+        .tool-card h3 {
+            color: var(--neon-red);
+            margin: 0 0 12px 0;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .tool-card .status-indicator {
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border: 1px solid var(--neon-red);
+            border-radius: 3px;
+            color: var(--neon-red);
+        }
+
+        .tool-card p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 0 0 15px 0;
+        }
+
+        .btn-action {
+            background: transparent;
+            border: 1px solid var(--dark-red);
+            color: var(--neon-red);
+            font-family: var(--font-mono);
+            padding: 8px 12px;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-weight: bold;
+        }
+
+        .tool-card:hover .btn-action {
+            background: var(--neon-red);
+            color: var(--bg-pure);
+            border-color: var(--neon-red);
+        }
+
+        /* Panel de Información Expandible */
+        .info-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-red);
+            padding: 25px;
+            display: none; /* Se activa con JS */
+            animation: slideDown 0.3s ease-out;
+            box-shadow: var(--glow);
+        }
+
+        .info-panel h4 {
+            color: var(--neon-red);
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-red);
+            padding-bottom: 10px;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+        }
+
+        /* ==========================================================================
+           NUEVO: SECCIÓN DE FORO DE DISCUSIÓN CLANDESTINO
+           ========================================================================== */
+        .forum-section {
+            margin-top: 15px;
+            border: 1px solid var(--border-red);
+            background: var(--bg-card);
+            padding: 25px;
+            box-shadow: var(--glow);
+        }
+
+        .forum-header {
+            border-bottom: 1px solid var(--border-red);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .forum-header h2 {
+            margin: 0;
+            color: var(--neon-red);
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+
+        .forum-board {
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid var(--border-red);
+            background: #020000;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .forum-board::-webkit-scrollbar {
+            width: 5px;
+        }
+        .forum-board::-webkit-scrollbar-thumb {
+            background: var(--dark-red);
+        }
+
+        .forum-post {
+            border-bottom: 1px dashed #200405;
+            padding-bottom: 12px;
+        }
+
+        .forum-post-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--neon-red);
+            margin-bottom: 6px;
+        }
+
+        .forum-post-author {
+            font-weight: bold;
+        }
+
+        .forum-post-content {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-white);
+            margin: 0;
+        }
+
+        .forum-form-container {
+            border-top: 1px dashed var(--border-red);
+            padding-top: 15px;
+        }
+
+        .forum-form-container h3 {
+            margin: 0 0 15px 0;
+            font-size: 1rem;
+            color: var(--neon-red);
+            letter-spacing: 1px;
+        }
+
+        .forum-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .forum-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .forum-input {
+            background: #050000;
+            border: 1px solid var(--border-red);
+            color: var(--text-white);
+            font-family: var(--font-mono);
+            padding: 10px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .forum-input:focus {
+            border-color: var(--neon-red);
+            box-shadow: var(--glow);
+        }
+
+        .forum-btn {
+            background: transparent;
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            font-family: var(--font-mono);
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .forum-btn:hover {
+            background: var(--neon-red);
+            color: var(--bg-pure);
+            box-shadow: var(--glow);
+        }
+
+        /* Estilos para la sección de Archivos / Logs históricos */
+        .logs-section {
+            margin-top: 35px;
+            border-top: 2px dashed var(--border-red);
+            padding-top: 30px;
+        }
+
+        .logs-title {
+            color: var(--neon-red);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            text-shadow: var(--glow);
+        }
+
+        /* Footer del Portal con botón de Emergencia */
+        .footer-portal {
+            border-top: 1px solid var(--border-red);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .btn-emergency {
+            background: #200405;
+            color: var(--neon-red);
+            border: 2px solid var(--neon-red);
+            font-family: var(--font-mono);
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: var(--glow);
+            animation: pulse 1.5s infinite;
+        }
+
+        .btn-emergency:hover {
+            background: var(--neon-red);
+            color: var(--bg-pure);
+            box-shadow: 0 0 25px var(--neon-red);
+        }
+
+        /* ==========================================================================
+           PANTALLA 2: TERMINAL MILITAR CON IA (CONEXIÓN CENTRAL)
+           ========================================================================== */
+        .screen-bunker {
+            display: none; /* Se activa al presionar el bypass */
+            flex-direction: column;
+            gap: 20px;
+            animation: glitchFade 0.4s ease-in-out;
+            flex-grow: 1;
+        }
+
+        .terminal-container {
+            border: 2px solid var(--neon-red);
+            background: var(--bg-card);
+            padding: 25px;
+            box-shadow: var(--glow);
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            position: relative;
+        }
+
+        .terminal-container::before {
+            content: "CANAL_ENCRIPTADO_DIRECTO";
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--bg-pure);
+            color: var(--neon-red);
+            padding: 0 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-red);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .terminal-header h2 {
+            margin: 0;
+            color: var(--neon-red);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .terminal-board {
+            height: 380px;
+            overflow-y: auto;
+            border: 1px solid var(--border-red);
+            background: #030000;
+            padding: 15px;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+
+        /* Scroll del búnker */
+        .terminal-board::-webkit-scrollbar {
+            width: 6px;
+        }
+        .terminal-board::-webkit-scrollbar-thumb {
+            background: var(--neon-red);
+        }
+
+        .message {
+            border-bottom: 1px dashed #200405;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--dark-red);
+            margin-bottom: 4px;
+        }
+
+        .message-content {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin: 0;
+            color: var(--text-white);
+        }
+
+        /* Formulario de envío */
+        .terminal-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .terminal-input {
+            background: #0c0101;
+            border: 1px solid var(--border-red);
+            color: var(--neon-red);
+            font-family: var(--font-mono);
+            padding: 12px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        #terminal-author {
+            width: 20%;
+        }
+
+        #terminal-text {
+            width: 80%;
+        }
+
+        .terminal-input:focus {
+            border-color: var(--neon-red);
+            box-shadow: var(--glow);
+        }
+
+        .btn-terminal-send {
+            background: transparent;
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            font-family: var(--font-mono);
+            padding: 0 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-terminal-send:hover {
+            background: var(--neon-red);
+            color: var(--bg-pure);
+            box-shadow: var(--glow);
+        }
+
+        .btn-exit {
+            align-self: center;
+            background: transparent;
+            border: none;
+            color: var(--text-gray);
+            font-family: var(--font-mono);
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 0.9rem;
+        }
+
+        .btn-exit:hover {
+            color: var(--neon-red);
+        }
+
+        /* ==========================================================================
+           ANIMACIONES Y EFECTOS VISUALES
+           ========================================================================== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px rgba(255, 30, 39, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(255, 30, 39, 0.8); }
+            100% { box-shadow: 0 0 10px rgba(255, 30, 39, 0.4); }
+        }
+
+        @keyframes glitchFade {
+            0% { opacity: 0; filter: hue-rotate(90deg); }
+            50% { opacity: 0.5; filter: contrast(2); }
+            100% { opacity: 1; filter: none; }
+        }
+
+        .blink {
+            animation: blinking 1s infinite;
+        }
+
+        @keyframes blinking {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+
+        <!-- ==================== PANTALLA 1: PORTAL DE CONTINGENCIA ==================== -->
+        <div class="screen-portal" id="screen-portal">
+            <header class="header-portal">
+                <h1 class="header-title">KAOS_INTEL // MANUAL DE SUPERVIVENCIA</h1>
+                <p class="header-desc">> Iniciando protocolo de preparación para el colapso de las redes de consumo masivo y control social corporativo. Selecciona un módulo crítico para desplegar datos tácticos o activa el protocolo bypass manual abajo.</p>
+                
+                <!-- CUENTA ATRÁS AGREGADA (8 AÑOS AL COLAPSO) -->
+                <div class="countdown-banner">
+                    <span class="countdown-label">> TIEMPO ESTIMADO HASTA EL COLAPSO SOCIAL GLOBAL:</span>
+                    <span class="countdown-timer" id="global-countdown">0000d 00h 00m 00s</span>
+                </div>
+            </header>
+
+            <!-- Sección de Herramientas del Apocalipsis Social -->
+            <div class="grid-tools">
+                
+                <!-- Herramienta 1 -->
+                <div class="tool-card" onclick="desplegarHerramienta('comunicaciones')">
+                    <h3>
+                        <span>01. COMUNICACIONES ANALÓGICAS</span>
+                        <span class="status-indicator">RECOMENDADO</span>
+                    </h3>
+                    <p>Frente al apagón digital o censura total de proveedores, el control de la radiofrecuencia (SDR) es vital.</p>
+                    <button class="btn-action">DESPLEGAR PROTOCOLO</button>
+                </div>
+
+                <!-- Herramienta 2 -->
+                <div class="tool-card" onclick="desplegarHerramienta('seguridad')">
+                    <h3>
+                        <span>02. SEGURIDAD DE DATOS</span>
+                        <span class="status-indicator">CRÍTICO</span>
+                    </h3>
+                    <p>Tácticas para la creación de unidades de almacenamiento cifradas en frío "Cold Storage" indetectables.</p>
+                    <button class="btn-action">DESPLEGAR PROTOCOLO</button>
+                </div>
+
+                <!-- Herramienta 3 -->
+                <div class="tool-card" onclick="desplegarHerramienta('energia')">
+                    <h3>
+                        <span>03. AUTONOMÍA ENERGÉTICA</span>
+                        <span class="status-indicator">OPERATIVO</span>
+                    </h3>
+                    <p>Diseño y construcción de minigeneradores de energía solar portátiles para alimentar dispositivos tácticos.</p>
+                    <button class="btn-action">DESPLEGAR PROTOCOLO</button>
+                </div>
+
+                <!-- Herramienta 4 -->
+                <div class="tool-card" onclick="desplegarHerramienta('defensa')">
+                    <h3>
+                        <span>04. SISTEMAS DE DEFENSA ACTIVA</span>
+                        <span class="status-indicator">AVANZADO</span>
+                    </h3>
+                    <p>Fabricación aditiva, fortificación perimetral casera y blindaje electromagnético de búnkeres de contingencia.</p>
+                    <button class="btn-action">DESPLEGAR PROTOCOLO</button>
+                </div>
+
+                <!-- Herramienta 5 -->
+                <div class="tool-card" onclick="desplegarHerramienta('logistica')">
+                    <h3>
+                        <span>05. LOGÍSTICA & SUMINISTROS</span>
+                        <span class="status-indicator">ESENCIAL</span>
+                    </h3>
+                    <p>Geolocalización de puntos de descarte de hardware abandonado y técnicas de conservación de almacenamiento físico.</p>
+                    <button class="btn-action">DESPLEGAR PROTOCOLO</button>
+                </div>
+
+                <!-- Herramienta 6 -->
+                <div class="tool-card" onclick="desplegarHerramienta('salud')">
+                    <h3>
+                        <span>06. SALUD & EVASIÓN</span>
+                        <span class="status-indicator">ALERTA</span>
+                    </h3>
+                    <p>Protocolos sanitarios de emergencia sin infraestructura pública y tácticas básicas de evasión urbana activa.</p>
+                    <button class="btn-action">DESPLEGAR PROTOCOLO</button>
+                </div>
+
+                <!-- Herramienta 7 -->
+                <div class="tool-card" onclick="desplegarHerramienta('hidrologia')">
+                    <h3>
+                        <span>07. HIDROLOGÍA Y SUSTENTO</span>
+                        <span class="status-indicator">SOBREVIVENCIA</span>
+                    </h3>
+                    <p>Sistemas artesanales de filtrado de agua a nivel microbiológico y conservación extrema de nutrientes en entornos hostiles.</p>
+                    <button class="btn-action">DESPLEGAR PROTOCOLO</button>
+                </div>
+
+                <!-- Herramienta 8 -->
+                <div class="tool-card" onclick="desplegarHerramienta('hardware')">
+                    <h3>
+                        <span>08. INGENIERÍA INVERSA</span>
+                        <span class="status-indicator">REBELDE</span>
+                    </h3>
+                    <p>Uso de microcontroladores de desecho y reprogramación de hardware restringido mediante puentes lógicos directos.</p>
+                    <button class="btn-action">DESPLEGAR PROTOCOLO</button>
+                </div>
+
+            </div>
+
+            <!-- Panel interactivo de información táctica -->
+            <div class="info-panel" id="info-panel">
+                <h4 id="panel-title">[MÓDULO SELECCIONADO]</h4>
+                <div id="panel-content" style="white-space: pre-line; line-height: 1.6; color: var(--text-white);">
+                    Selecciona una herramienta superior para forzar la inyección de datos...
+                </div>
+            </div>
+
+            <!-- NUEVO: FORO DE DISCUSIÓN CLANDESTINO -->
+            <section class="forum-section">
+                <div class="forum-header">
+                    <h2>// FORO DE TRANSMISIÓN DE IDEAS [NODO_FORUM]</h2>
+                    <span style="color: var(--neon-red); font-size: 0.8rem;" class="blink">● CANAL REBELDE CONECTADO</span>
+                </div>
+
+                <!-- Tablón de Mensajes -->
+                <div class="forum-board" id="forum-board">
+                    <!-- Se cargan dinámicamente o por localStorage -->
+                </div>
+
+                <!-- Formulario de envío del Foro -->
+                <div class="forum-form-container">
+                    <h3>> TRANSMITIR IDEA AL FORO</h3>
+                    <form id="forum-form" class="forum-inputs">
+                        <div class="forum-row">
+                            <input type="text" id="forum-author" class="forum-input" placeholder="Tu Alias / Firma" style="width: 25%;" required maxlength="15">
+                            <input type="text" id="forum-msg" class="forum-input" placeholder="Escribe tu idea táctica, teoría de supervivencia o aviso militar..." style="width: 75%;" required autocomplete="off">
+                        </div>
+                        <button type="submit" class="forum-btn">REGISTRAR EN EL SERVIDOR</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SECCIÓN EXTRA: ARCHIVOS DE LORE / REGISTROS HISTÓRICOS -->
+            <section class="logs-section">
+                <h2 class="logs-title">// REGISTROS DE ACTIVIDAD DE LA RED (CLANDESTINO)</h2>
+                <div class="grid-tools">
+                    <div class="tool-card" style="cursor: default;">
+                        <h3><span>REGISTRO_042 // LA CAÍDA DEL NODO</span></h3>
+                        <p style="font-size: 0.85rem; color: #888;">Fecha estelar de caída de servidores DNS centrales. Las corporaciones limitaron el acceso web general a las 04:12 AM. Kaos coordinó la retirada a nodos de redundancia locales. No dejes rastros de IP tradicionales; la red Tor ya no es segura sin bridges personalizados.</p>
+                    </div>
+                    <div class="tool-card" style="cursor: default;">
+                        <h3><span>NOTAS_DEL_CREADOR // SUCKER_VIDEO</span></h3>
+                        <p style="font-size: 0.85rem; color: #888;">Plan de edición de video montado sobre la pista "Sucker" de Marcus King. Las tomas de búnker requieren iluminación de bajo contraste con sombras duras rojas. Las cámaras analógicas de cinta VHS o las capturadoras retro le darán la distorsión analógica perfecta para evitar el escaneo algorítmico.</p>
+                    </div>
+                    <div class="tool-card" style="cursor: default;">
+                        <h3><span>MONITOR_DE_ENTORNO // ENERGÍA</span></h3>
+                        <p style="font-size: 0.85rem; color: #888;">Carga de batería del búnker principal: 87.2%. Paneles solares limpios. Consumo estimado en standby del nodo IA: 14W. Recuerda apagar las pantallas CRT cuando salgas a patrullar la zona de Gijón para evitar la firma térmica visible desde el cielo.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pie del Portal -->
+            <footer class="footer-portal">
+                <span>ESTADO DE CONEXIÓN: CLANDESTINA // PROTOCOLO SECRETO ACTIVO</span>
+                <button class="btn-emergency" onclick="activarBypass()">BYPASS_SISTEMA_CENTRAL_KAOS ></button>
+            </footer>
+        </div>
+
+
+        <!-- ==================== PANTALLA 2: TERMINAL DE INTELIGENCIA CON IA ==================== -->
+        <div class="screen-bunker" id="screen-bunker">
+            <div class="terminal-container">
+                <header class="terminal-header">
+                    <h2>KAOS_ORACLE_V2 // ENCRIPTACIÓN DE BANDA ANCHA LIMITADA</h2>
+                    <span style="color: var(--neon-red);" class="blink">[TRANSMITIENDO_SATÉLITE]</span>
+                </header>
+
+                <div class="terminal-board" id="terminal-board">
+                    <div class="message">
+                        <div class="message-header">
+                            <span>> SISTEMA_CENTRAL_KAOS</span>
+                            <span>READY</span>
+                        </div>
+                        <p class="message-content">CONEXIÓN REESTABLECIDA CON ÉXITO. He interceptado tu bypass a la red de contingencia de Kaos. El administrador está en el exterior reconociendo zonas de interferencia social. Identifícate o solicita coordenadas tácticas.</p>
+                    </div>
+                </div>
+
+                <form class="terminal-form" id="terminal-form">
+                    <input type="text" id="terminal-author" class="terminal-input" value="Espectro" placeholder="Alias" required maxlength="15">
+                    <input type="text" id="terminal-text" class="terminal-input" placeholder="Introduce mensaje cifrado..." required autocomplete="off">
+                    <button type="submit" class="btn-terminal-send">TRANSMITIR</button>
+                </form>
+            </div>
+
+            <button class="btn-exit" onclick="desactivarBypass()">[ VOLVER AL MANUAL DE SUPERVIVENCIA ]</button>
+        </div>
+
+    </div>
+
+    <!-- ==========================================================================
+       LÓGICA JAVASCRIPT: CONTROL DE INTERFAZ E INTELIGENCIA ARTÍFICA
+       ========================================================================== */ -->
+    <script>
+        // Tu clave API configurada y lista
+        const API_KEY = "AQ.Ab8RN6JkIzDW3ybmifbNY-4jDnk2oCnsoW7g_ZLs6-CUNxj6-w"; 
+
+        // Personalidad adaptada al contexto apocalíptico y misterioso
+        const PERSONALIDAD_SISTEMA = `
+        Actúa como la inteligencia artificial del terminal táctico de contingencia perteneciente al hacker/superviviente "Kaos".
+        Tu paleta gráfica e interfaz visual es de texto fosforescente rojo y negro de nivel militar de baja energía. 
+        Tono: Seco, frío, conspiranoico pero leal al búnker y a Kaos. 
+        - Si te preguntan quién eres, eres la Inteligencia del Nodo Oráculo de Kaos.
+        - Si preguntan por "Kaos", indica que está fuera del perímetro monitorizando las redes de disturbios urbanos de la zona exterior y recolectando hardware analógico. No sabes cuándo volverá por el bloqueo de comunicaciones.
+        - Sé breve en tus respuestas (máximo 3 frases) emulando transmisiones cifradas a través de bandas de satélite de baja frecuencia para evitar detección estatal.
+        `;
+
+        // Datos masivos para los 8 apartados útiles
+        const datosHerramientas = {
+            comunicaciones: {
+                titulo: "MANUAL DE RADIO DE EMERGENCIA // GUÍA TÁCTICA AVANZADA",
+                contenido: `[ PROTOCOLO DE CONEXIÓN ANALÓGICA DIRECTA - REVISIÓN V4 ]
+
+                1. ADQUISICIÓN E INSTALACIÓN DE DRIVERS DE RADIO:
+                Consigue inmediatamente un receptor USB RTL2832U (SDR). Conéctalo a un terminal limpio e instala el software correspondiente:
+                $ sudo apt-get update && sudo apt-get install rtl-sdr gqrx-sdr
+                Esto te otorgará un analizador de espectro pasivo de banda ancha capaz de escuchar frecuencias de 500 kHz a 1.75 GHz sin emitir radiación electromagnética detectable por drones de reconocimiento.
+                
+                2. ESQUEMA DE ANTENA DIPOLO CALCULADA (FÓRMULA DE CORTE DE ONDA):
+                Para recibir señales nítidas en los canales rebeldes de VHF (144 MHz), corta dos filamentos idénticos de cobre usando la siguiente constante de velocidad de propagación:
+                Longitud (m) = 142.5 / Frecuencia (MHz) -> Para 144 MHz: 142.5 / 144 = 0.989 metros (49.4 cm por cada brazo del dipolo).
+                
+                Esquema de conexiones del Balun casero:
+                [Brazo Izquierdo (49.4cm)]  <--- Coaxial (Vivo) ---|
+                                                                    |=== [Cable Coaxial RG58] ---> [SDR]
+                [Brazo Derecho (49.4cm)]    <--- Coaxial (Malla) --|
+                
+                3. FRECUENCIAS CRÍTICAS DE ENLACE DE EMERGENCIA:
+                * PMR446 (Canales analógicos): 446.00625 MHz (Ch 1) a 446.19375 MHz (Ch 16). Ideal para comunicación local urbana de corto alcance (hasta 3 km).
+                * Banda de Radioaficionados de 2 metros: 145.500 MHz (Frecuencia de llamada general en FM).
+                * Banda Ciudadana (CB): Canal 9 de emergencia (27.065 MHz) y Canal 19 de carretera (27.185 MHz) para rastrear movimientos logísticos.`
+            },
+            seguridad: {
+                titulo: "SEGURIDAD DE INFORMACIÓN // COLD STORAGE EXTENDIDO",
+                contenido: `[ MANUAL DE CONTRAVIGILANCIA ELECTRÓNICA Y ALMACENAMIENTO SEGURO ]
+
+                1. ARRANQUE EN FRÍO 100% AMNÉSICO (TAILS OS):
+                Descarga y quema la ISO de Tails en un USB de grado industrial de mínimo 16GB.
+                $ dd if=tails-amd64.iso of=/dev/sdX bs=4M status=progress
+                Inicia el búnker de datos siempre desde este puerto. Al extraer la unidad USB en caliente, el kernel enviará inmediatamente una señal destructiva de interrupción física (Kernel Panic) que sobrescribirá la memoria RAM con ceros en milisegundos para evitar análisis térmico criogénico posterior.
+                
+                2. CONTENEDORES VERACRYPT OCULTOS (CRIPTOGRAFÍA PLUMBÍGENA):
+                Genera un contenedor cifrado bajo el algoritmo de encriptación cascada AES-Twofish-Serpent con una llave SHA-512 de 64 caracteres.
+                Crea un volumen oculto dentro del volumen normal.
+                * Volumen Externo (Contraseña falsa): Contiene manuales de software cotidianos o archivos de ocio irrelevantes.
+                * Volumen Oculto (Contraseña real): Contiene los manifiestos, identidades y bitácoras operativas de Kaos.
+                Ningún software forense gubernamental puede demostrar matemáticamente si un volumen oculto existe o no dentro del contenedor externo.
+                
+                3. SISTEMA DE RESPALDO EN MEDIOS ANALÓGICOS (ESTEGANOGRAFÍA):
+                Imprime tus llaves criptográficas privadas en formato de papel físico de alta resistencia térmica usando codificación de color de alta densidad (PaperBack) o escríbelas usando tinta de grafito puro sobre el reverso de cuadros decorativos.`
+            },
+            energia: {
+                titulo: "AUTOSUFICIENCIA ELÉCTRICA // CONFIGURACIÓN OFF-GRID",
+                contenido: `[ CONFIGURACIÓN DE REGENERACIÓN FOTOVOLTAICA AISLADA DE LA RED COLECTIVA ]
+
+                1. COMPONENTES REQUERIDOS PARA EL SISTEMA MINI-BÚNKER:
+                * Panel Solar: 1x Panel Monocristalino de 100W, 12V (Eficiencia nominal: >20%).
+                * Regulador: Controlador de Carga Inteligente MPPT de 20 Amperios (Rendimiento 30% superior a los PWM bajo cielos encapotados).
+                * Almacenamiento: Batería LiFePO4 (Fosfato de Hierro y Litio) de 12.8V y 50Ah. Soporta descargas del 90% sin degradar sus celdas químicas.
+                
+                2. ESQUEMA DE CONEXIÓN ELÉCTRICA SEGURA:
+                [PANEL SOLAR] ---> [Fusible 15A] ---> [Entrada SOLAR del MPPT]
+                                                          |
+                                           [Salida BATERÍA del MPPT] <---> [BATERÍA LiFePO4]
+                                                          |
+                                           [Salida de CARGA Directa 12V] ---> [Regulador Buck 12V a 5V USB] ---> [Módem/SDR/Terminal]
+                
+                3. EVITACIÓN DEL ECO INFRARROJO (FIRMA TÉRMICA):
+                Los inversores de corriente alterna tradicionales (12V a 220V) disipan más del 15% de la potencia total en forma de calor residual a través de sus ventiladores de aluminio. Sustituye toda la iluminación por tiras de LED de 12V conectadas directamente a la salida de carga del MPPT. Cubre las salidas de aire del regulador con rejillas de dispersión de cobre para enfriar pasivamente los componentes sin firmas de calor detectables.`
+            },
+            defensa: {
+                titulo: "SISTEMAS DE DEFENSA ACTIVA // INGENIERÍA PERIMETRAL",
+                contenido: `[ PROTOCOLO DE FORTIFICACIÓN Y CONTROL SENSORIAL EXTERNO ]
+
+                1. BLINDAJE PASIVO ELECTROMAGNÉTICO DE MUROS (JAULA DE FARADAY):
+                Para bloquear la radiación de radiofrecuencias (RF) y evitar ataques activos de escaneo de red por inyección de paquetes desde el exterior, forra el perímetro interno del búnker con malla de cobre de 0.5mm de apertura o papel de aluminio reforzado con fibra de vidrio. Asegúrate de que toda la superficie esté enlazada conductivamente y conéctala a una toma de tierra física dedicada independiente:
+                Resistencia de toma de tierra óptima: < 5 Ohmios.
+                
+                2. SISTEMA SENSORIAL INFRARROJO DE ACCESO CLANDESTINO:
+                Coloca barreras de luz infrarroja activa (barreras fotoeléctricas lineales de doble haz) en los pasillos de acceso al refugio. 
+                * Alimentación: Batería de respaldo de 12V en flotación constante.
+                * Sensor: Acoplado a un relé normalmente cerrado (NC). 
+                * Disparador: Si el haz se interrumpe más de 50ms, el relé se abre y corta un puerto de GPIO de un microcontrolador de monitoreo, disparando una alarma visual silenciosa (un diodo LED rojo parpadeante en tu panel principal) en lugar de una sirena audible que delate tu ubicación.
+                
+                3. CONTRAMEDIDAS ACÚSTICAS Y SILENCIAMIENTO:
+                Instala paneles absorbentes de espuma de poliuretano de alta densidad de celda abierta sobre las ventanas selladas con madera de contrachapado de 18mm para neutralizar ruidos mecánicos de ventiladores y generadores.`
+            },
+            logistica: {
+                titulo: "LOGÍSTICA & ADQUISICIÓN DE SUMINISTROS CRÍTICOS",
+                contenido: `[ MANUAL DE EXTRACCIÓN Y OPERACIONES DE ABASTECIMIENTO SUBTERRÁNEO ]
+
+                1. EXTRACCIÓN DE COMPONENTES EN CHATARRERÍAS Y RESIDUOS:
+                Las placas base de ordenadores de consumo desechados entre 2010 y 2022 albergan componentes invaluables:
+                * Condensadores de Tántalo: Estables a temperaturas extremas y esenciales para filtrado de ruido en fuentes de alimentación.
+                * Osciladores de Cristal: Cruciales para calibrar la frecuencia de transmisión de radios caseras de contingencia.
+                * Chips EEPROM: Reprogramables mediante bus SPI para almacenar copias de seguridad de llaves de cifrado locales.
+                
+                2. LOGÍSTICA DE BUZONES MUERTOS FÍSICOS (DEAD DROPS):
+                Para pasar información crítica de búnker a búnker sin internet, no uses redes inalámbricas. Emplea un pendrive USB sellado con resina epoxi dentro de un tornillo de construcción hueco de 20mm. Atorníllalo en vigas de puentes industriales en coordenadas acordadas previamente. Deja una señal visual sutil (un trazo con tiza roja en un poste cercano) para avisar al receptor de que el buzón de datos está lleno.
+                
+                3. ALMACENAMIENTO DE COMBUSTIBLES Y QUÍMICOS:
+                Almacena el combustible de generadores únicamente en bidones de polietileno de alta densidad (HDPE) con aditivos de protección UV. Trata la gasolina con estabilizadores químicos basados en polímeros activos para retrasar la oxidación del combustible de 3 meses a un máximo de 24 meses.`
+            },
+            salud: {
+                titulo: "SALUD EN EL COLAPSO // EVASIÓN Y CONTRAINTELIGENCIA",
+                contenido: `[ MANUAL DE MEDICINA OPERATIVA SIN INFRAESTRUCTURA Y COMPORTAMIENTO TÁCTICO ]
+
+                1. TRATAMIENTO DE HERIDAS ABIERTAS POR TRAUMA:
+                En ausencia de hospitales, aplica los protocolos TCCC (Tactical Combat Casualty Care):
+                * Control de Hemorragias: Aplica presión directa severa. Si no es suficiente en extremidades, instala un torniquete táctico tipo CAT a 5-8 cm por encima de la herida, directamente sobre la piel (nunca sobre articulaciones). Aprieta hasta que cese el sangrado arterial y pulsa el cronómetro. Anota la hora de aplicación en la frente de la víctima.
+                * Desinfección Profunda: Limpia con solución salina estéril casera (9 gramos de sal común disueltos en 1 litro de agua hervida durante 15 minutos).
+                
+                2. EVASIÓN URBANA ACTIVA (FIRMAS DE IDENTIDAD):
+                * Rostro: Las cámaras de vigilancia urbana usan algoritmos de reconocimiento facial basados en la distancia interocular y los ángulos de los pómulos. El uso de gorras oscuras de ala baja inclinadas a 15 grados y pintura facial de camuflaje asimétrica confunde al software.
+                * Dispositivos: Coloca tus teléfonos en bolsas de Faraday de triple capa cuando no estén bajo uso operativo estricto. Un dispositivo apagado común sigue emitiendo pings de localización periódicos a las torres mediante el chip baseband si tiene batería dentro.
+                
+                3. TÁCTICAS DE INTERROGATORIO PASIVO:
+                Si eres retenido, mantén una cobertura simple de técnico de climatización o electricista municipal. No entres en debates ideológicos ni demuestres conocimientos técnicos avanzados de cifrado informático. Mantén un discurso coherente, plano y monótono.`
+            },
+            hidrologia: {
+                titulo: "HIDROLOGÍA & POTABILIZACIÓN // PROTOCOLO DE SUSTENTO",
+                contenido: `[ MANUAL DE OBTENCIÓN, FILTRADO Y ALMACENAMIENTO DE AGUA CRÍTICA ]
+
+                1. COLUMNA DE FILTRACIÓN FÍSICA MULTICAPA (CONSTRUCCIÓN ARTESANAL):
+                Para remover sólidos en suspensión, metales pesados y reducir la carga de patógenos inicial en aguas pluviales o fluviales, construye un filtro por gravedad usando un tubo de PVC o bidón vertical limpio de 20 litros.
+                
+                Estructura interna de capas (de arriba a abajo):
+                [ Entrada de Agua Sucia ]
+                |=== [Capa 1: Grava gruesa - Retiene hojas y piedras] (10 cm)
+                |=== [Capa 2: Arena gruesa de río - Retiene partículas medianas] (10 cm)
+                |=== [Capa 3: Arena fina de sílice - Retiene micropartículas] (10 cm)
+                |=== [Capa 4: Carbón activo triturado - Absorbe toxinas y olores] (15 cm)
+                |=== [Capa 5: Algodón prensado o gasa médica] (5 cm)
+                [ Salida de Agua Filtrada ]
+                
+                2. DESINFECCIÓN QUÍMICA Y TÉRMICA DEFINITIVA:
+                La filtración por capas no elimina los virus ni las bacterias microscópicas. Aplica una de las siguientes opciones:
+                * Ebullición: Lleva el agua a un punto de ebullición vigoroso durante un mínimo de 3 minutos. Si estás a más de 2000 metros de altitud, mantén la ebullición durante 10 minutos.
+                * Cloración de Emergencia: Utiliza lejía común (hipoclorito de sodio al 5%, sin perfumes ni jabones). Añade exactamente 4 gotas de lejía por cada litro de agua clara. Mezcla bien y deja reposar destapado durante 30 minutos antes de consumir.`
+            },
+            hardware: {
+                titulo: "INGENIERÍA INVERSA & HARDWARE HACKING // PUENTES DIRECTOS",
+                contenido: `[ MANUAL REBELDE DE INTERFACEADO DE BUSES DE COMUNICACIÓN EN CHIPS ]
+
+                1. IDENTIFICACIÓN DEL BUS UART (UNIVERSAL ASYNCHRONOUS RECEIVER-TRANSMITTER):
+                La mayoría de routers, módems e IoT de corporaciones tienen puertos serie de depuración físicos ocultos en su placa de circuito. Localiza cuatro pads de soldadura alineados en paralelo. Usa un multímetro para identificar las líneas críticas:
+                * GND: Continuidad metálica directa con el blindaje metálico del puerto USB o toma de corriente.
+                * VCC: Voltaje constante de 3.3V o 5.0V respecto a GND.
+                * TX (Transmisión): Voltaje fluctuante rápido durante el arranque del dispositivo.
+                * RX (Recepción): Impedancia de entrada alta, voltaje estable de 3.3V.
+                
+                Conexión del puente mediante adaptador USB-TTL (FTDI232):
+                [Placa Objetivo]                    [Adaptador USB-to-TTL]
+                    TX     ------------------------->     RX
+                    RX     <-------------------------     TX
+                    GND    ------------------------->     GND
+                
+                2. ACCESO A LA CONSOLA ROOT (INTERRUPCIÓN DEL BOOTLOADER):
+                Abre un terminal serie en tu ordenador de búnker:
+                $ screen /dev/ttyUSB0 115200
+                Enciende la placa objetivo. Presiona repetidamente 'Espacio', 'Esc' o 'Ctrl+C' durante los primeros 2 segundos de encendido para interrumpir el proceso de arranque normal (U-Boot). Desde aquí puedes volcar la memoria flash completa a tu disco duro cifrado para analizar credenciales y claves privadas.`
+            }
+        };
+
+        // Mensajes por defecto del foro (Ideas/Supervivencia)
+        const postsIniciales = [
+            { autor: "Steven", fecha: "15.07.2026 23:45", texto: "He estado diseñando una interfaz de emulador de terminal web usando HTML/CSS puro para coordinar nodos locales. El sigilo y la velocidad son la clave antes de que bloqueen el acceso externo completo de telecomunicaciones." },
+            { autor: "Venious", fecha: "16.07.2026 02:12", texto: "Planificando los guiones del proyecto 'Mundo Caído'. En el peor de los casos, la animación analógica dibujada cuadro a cuadro sobre acetato y grabada en película de cinta resistirá mejor el pulso electromagnético que el renderizado por GPU digital." },
+            { autor: "Spectro", fecha: "16.07.2026 18:30", texto: "Ojo al practicar el dibujo para propagar avisos ilustrados. Los bocetos con tinta de grafito oscuro son perfectos para hacer carteles de calle indescifrables si usas distorsiones de perspectiva en los planos." },
+            { autor: "Lucius", fecha: "17.07.2026 05:01", texto: "La clave es no depender de nada comercial. He fabricado un cargador de batería solar de mochila compacto de 15W y funciona perfecto para mantener viva la radio SDR de pulsera. Hay que tenerlo listo antes de la fecha límite." }
+        ];
+
+        // ==========================================================================
+        // LÓGICA DE LA CUENTA ATRÁS (8 AÑOS AL COLAPSO)
+        // ==========================================================================
+        // 17 de Julio de 2034 (8 años exactos en el futuro relativo)
+        const fechaColapso = new Date("July 17, 2034 00:00:00").getTime();
+
+        function actualizarCuentaAtras() {
+            const ahora = new Date().getTime();
+            const distancia = fechaColapso - ahora;
+
+            if (distancia < 0) {
+                document.getElementById("global-countdown").textContent = "SISTEMA_CAÍDO // APOCALIPSIS_ACTIVO";
+                return;
+            }
+
+            const dias = Math.floor(distancia / (1000 * 60 * 60 * 24));
+            const horas = Math.floor((distancia % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutos = Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60));
+            const segundos = Math.floor((distancia % (1000 * 60)) / 1000);
+
+            // Formateado militar: rellenar con ceros a la izquierda
+            const dStr = String(dias).padStart(4, '0');
+            const hStr = String(horas).padStart(2, '0');
+            const mStr = String(minutos).padStart(2, '0');
+            const sStr = String(segundos).padStart(2, '0');
+
+            document.getElementById("global-countdown").textContent = `${dStr}d ${hStr}h ${mStr}m ${sStr}s`;
+        }
+
+        setInterval(actualizarCuentaAtras, 1000);
+        actualizarCuentaAtras();
+
+        // ==========================================================================
+        // LÓGICA DEL FORO DE IDEAS (CON LOCALSTORAGE DE RESPALDO)
+        // ==========================================================================
+        const forumBoard = document.getElementById('forum-board');
+        const forumForm = document.getElementById('forum-form');
+
+        function renderizarForo() {
+            // Cargar de localStorage o usar iniciales
+            let posts = JSON.parse(localStorage.getItem('kaos_forum_posts'));
+            if (!posts) {
+                posts = postsIniciales;
+                localStorage.setItem('kaos_forum_posts', JSON.stringify(posts));
+            }
+
+            forumBoard.innerHTML = '';
+            posts.forEach(post => {
+                const postDiv = document.createElement('div');
+                postDiv.className = 'forum-post';
+                postDiv.innerHTML = `
+                    <div class="forum-post-meta">
+                        <span class="forum-post-author">> @${filtrarHTML(post.autor)}</span>
+                        <span>${post.fecha}</span>
+                    </div>
+                    <p class="forum-post-content">${filtrarHTML(post.texto)}</p>
+                `;
+                forumBoard.appendChild(postDiv);
+            });
+            
+            // Auto scroll al final de las ideas
+            forumBoard.scrollTop = forumBoard.scrollHeight;
+        }
+
+        forumForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const autorInput = document.getElementById('forum-author');
+            const msgInput = document.getElementById('forum-msg');
+
+            const autor = autorInput.value.trim();
+            const texto = msgInput.value.trim();
+
+            if (!autor || !texto) return;
+
+            // Obtener fecha formateada
+            const ahora = new Date();
+            const fechaStr = `${String(ahora.getDate()).padStart(2, '0')}.${String(ahora.getMonth() + 1).padStart(2, '0')}.${ahora.getFullYear()} ${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+
+            const nuevoPost = { autor, fecha: fechaStr, texto };
+
+            // Guardar en la base de datos local
+            let posts = JSON.parse(localStorage.getItem('kaos_forum_posts')) || postsIniciales;
+            posts.push(nuevoPost);
+            localStorage.setItem('kaos_forum_posts', JSON.stringify(posts));
+
+            // Limpiar input de texto e ideas y volver a pintar
+            msgInput.value = '';
+            renderizarForo();
+        });
+
+        // Inicializar Foro al arrancar
+        renderizarForo();
+
+
+        // ==========================================================================
+        // CONTROL DE PANTALLAS (BYPASS)
+        // ==========================================================================
+        function desplegarHerramienta(clave) {
+            const panel = document.getElementById('info-panel');
+            const titulo = document.getElementById('panel-title');
+            const contenido = document.getElementById('panel-content');
+
+            if (datosHerramientas[clave]) {
+                titulo.textContent = datosHerramientas[clave].titulo;
+                contenido.textContent = datosHerramientas[clave].contenido;
+                panel.style.display = "block";
+                
+                panel.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function activarBypass() {
+            document.getElementById('screen-portal').style.display = 'none';
+            document.getElementById('screen-bunker').style.display = 'flex';
+            document.getElementById('terminal-board').scrollTop = document.getElementById('terminal-board').scrollHeight;
+        }
+
+        function desactivarBypass() {
+            document.getElementById('screen-bunker').style.display = 'none';
+            document.getElementById('screen-portal').style.display = 'flex';
+        }
+
+        // ==========================================================================
+        // CONTROL DE CONEXIÓN CON GEMINI 3.5
+        // ==========================================================================
+        const terminalForm = document.getElementById('terminal-form');
+        const terminalBoard = document.getElementById('terminal-board');
+
+        function obtenerFechaFormateada() {
+            const ahora = new Date();
+            return `${String(ahora.getDate()).padStart(2, '0')}.${String(ahora.getMonth() + 1).padStart(2, '0')}.${ahora.getFullYear()} ${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function agregarMensajeTerminal(autor, texto, esIA = false) {
+            const nuevoMensaje = document.createElement('div');
+            nuevoMensaje.className = 'message';
+            if (esIA) nuevoMensaje.style.borderLeft = "2px solid var(--neon-red)";
+
+            nuevoMensaje.innerHTML = `
+                <div class="message-header">
+                    <span style="${esIA ? 'color: var(--neon-red); font-weight: bold;' : 'color: var(--dark-red);'}">> ${filtrarHTML(autor)}</span>
+                    <span>${obtenerFechaFormateada()}</span>
+                </div>
+                <p class="message-content">${esIA ? texto : filtrarHTML(texto)}</p>
+            `;
+
+            terminalBoard.appendChild(nuevoMensaje);
+            terminalBoard.scrollTop = terminalBoard.scrollHeight;
+        }
+
+        async function consultarIA(mensajeUsuario) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${API_KEY}`;
+            const promptCompleto = `${PERSONALIDAD_SISTEMA}\n\nUsuario dice: "${mensajeUsuario}"\nRespuesta del sistema:`;
+
+            for (let intento = 0; intento < 3; intento++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: promptCompleto }] }]
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                        return data.candidates[0].content.parts[0].text.trim();
+                    } 
+                    
+                    if (data.error && data.error.message.includes("high demand")) {
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                        continue; 
+                    } else if (data.error) {
+                        return `[ERROR_SISTEMA]: ${data.error.message}`;
+                    }
+
+                } catch (error) {
+                    console.error("Error de conexión:", error);
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                }
+            }
+
+            return "[CONEXIÓN_LIMITADA]: Pérdida total de señal con el satélite. Reintenta la transmisión en unos segundos.";
+        }
+
+        terminalForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const autorInput = document.getElementById('terminal-author');
+            const textoInput = document.getElementById('terminal-text');
+
+            const autor = autorInput.value.trim();
+            const texto = textoInput.value.trim();
+
+            agregarMensajeTerminal(autor, texto, false);
+            textoInput.value = '';
+
+            const cargandoDiv = document.createElement('div');
+            cargandoDiv.className = 'message';
+            cargandoDiv.innerHTML = `<p class="blink" style="color: var(--neon-red); margin: 0;">> [ENCRIPTANDO Y TRANSMITIENDO VÍA SATÉLITE...]</p>`;
+            terminalBoard.appendChild(cargandoDiv);
+            terminalBoard.scrollTop = terminalBoard.scrollHeight;
+
+            const respuestaIA = await consultarIA(texto);
+
+            terminalBoard.removeChild(cargandoDiv);
+            agregarMensajeTerminal("SISTEMA_CENTRAL_KAOS", respuestaIA, true);
+        });
+
+        function filtrarHTML(string) {
+            const div = document.createElement('div');
+            div.textContent = string;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
